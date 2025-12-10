@@ -1,0 +1,35 @@
+<div class="landing-container">
+  <nav class="navbar">
+    <div class="logo">SoulSync</div>
+    <div class="nav-actions">
+      <button class="lang-btn" (click)="toggleLanguage()">
+        {{ lang === 'en' ? 'ES' : 'EN' }}
+      </button>
+      <button class="nav-btn">{{ t.login }}</button>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <div class="hero-content">
+      <h1 class="animate-fade-in">{{ t.heroTitlePrefix }} <span class="highlight">{{ t.heroTitleHighlight }}</span></h1>
+      <p class="animate-slide-up">
+        {{ t.heroDesc }}
+      </p>
+      <button class="cta-btn animate-bounce-in">{{ t.cta }}</button>
+    </div>
+
+    <div class="visuals">
+      <!-- Decorative circles/blobs -->
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="card glass-card float-anim">
+        <div class="avatar avatar-1"></div>
+        <div class="info">
+          <div class="name-bar"></div>
+          <div class="text-bar"></div>
+        </div>
+        <div class="heart-icon">♥</div>
+      </div>
+    </div>
+  </main>
+</div>
