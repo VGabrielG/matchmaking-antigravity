@@ -1,0 +1,76 @@
+<div class="profile-container animation-fade-in">
+    <div class="profile-header">
+        <div class="header-actions">
+            <button class="btn-icon" (click)="toggleEdit()" *ngIf="!isEditing">✏️ Edit</button>
+            <button class="btn-icon cancel" (click)="cancelEdit()" *ngIf="isEditing">Cancel</button>
+            <button class="btn-icon save" (click)="toggleEdit()" *ngIf="isEditing">Save</button>
+        </div>
+
+        <div class="avatar-container">
+            <img [src]="user.avatar" class="avatar-large">
+            <div class="verified-badge" *ngIf="user.isVerified && !isEditing" title="Verified Citizen (RUT)">
+                ✓
+            </div>
+            <!-- Avatar Edit Overlay -->
+            <div class="avatar-edit-overlay" *ngIf="isEditing">
+                <span>Change Photo</span>
+            </div>
+        </div>
+
+        <!-- Display Mode -->
+        <div *ngIf="!isEditing">
+            <h1 class="user-name">{{ user.name }}, {{ user.age }}</h1>
+            <p class="user-description">{{ user.description }}</p>
+
+            <button class="btn-verify" *ngIf="!user.isVerified" (click)="verifyIdentity()">Verify Identity
+                (RUT)</button>
+            <div class="verified-status" *ngIf="user.isVerified">
+                <span class="icon">🛡️</span> Verified Citizen
+            </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <div *ngIf="isEditing" class="edit-form">
+            <div class="form-group">
+                <label>Profile Image URL</label>
+                <input [(ngModel)]="user.avatar" type="text" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input [(ngModel)]="user.name" type="text" placeholder="Name">
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input [(ngModel)]="user.age" type="number" placeholder="Age">
+            </div>
+            <div class="form-group">
+                <label>About Me</label>
+                <textarea [(ngModel)]="user.description" rows="3"
+                    placeholder="Write something about yourself..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>My Voice</h2>
+        <div class="voice-card">
+            <span class="prompt-label">{{ user.voicePrompt }}</span>
+            <button class="btn-play" [class.playing]="isPlaying" (click)="toggleAudio()">
+                <span class="icon-play" *ngIf="!isPlaying">▶</span>
+                <span class="icon-pause" *ngIf="isPlaying">❚❚</span>
+                <div class="wave" *ngIf="isPlaying">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Settings</h2>
+        <ul class="settings-list">
+            <li>Preferences</li>
+            <li>Subscription <span class="badge-pro">Pro</span></li>
+            <li>Logout</li>
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="events-container animation-fade-in">
+    <div class="header">
+        <h1>Events & Micro-Social</h1>
+        <span class="location-filter">Santiago, Chile 📍</span>
+    </div>
+
+    <div class="categories">
+        <button class="chip" [class.active]="filterType === 'all'" (click)="setFilter('all')">All</button>
+        <button class="chip" [class.active]="filterType === 'free'" (click)="setFilter('free')">Free Events</button>
+        <button class="chip" [class.active]="filterType === 'paid'" (click)="setFilter('paid')">Paid Experience</button>
+    </div>
+
+    <div class="events-list">
+        <div class="event-card" *ngFor="let event of filteredEvents">
+            <div class="event-image-container">
+                <img [src]="event.image" [alt]="event.title" class="event-image">
+                <div class="price-tag" *ngIf="event.price > 0">${{ event.price | number }} CLP</div>
+                <div class="price-tag free" *ngIf="event.price === 0">Free</div>
+            </div>
+
+            <div class="event-details">
+                <span class="event-category">{{ event.category }}</span>
+                <h3 class="event-title">{{ event.title }}</h3>
+                <div class="event-meta">
+                    <span>📅 {{ event.date }}</span>
+                    <span>📍 {{ event.location }}</span>
+                </div>
+
+                <div class="event-footer">
+                    <div class="attendees">
+                        <span class="attendee-count">👥 {{ event.attendees }} going</span>
+                    </div>
+                    <button class="btn-rsvp" (click)="rsvp(event)">
+                        {{ event.price > 0 ? 'Buy Ticket' : 'RSVP (Free)' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="filteredEvents.length === 0" class="empty-state">
+            No events found in this category.
+        </div>
+    </div>
+</div>

@@ -1,0 +1,8 @@
+<nav class="nav-bar">
+    <a routerLink="/" class="logo">SoulSync</a>
+    <div class="nav-links">
+        <a *ngFor="let item of navItems" [routerLink]="item.path" routerLinkActive="active" class="nav-item">
+            <span class="label">{{ item.label }}</span>
+        </a>
+    </div>
+</nav>

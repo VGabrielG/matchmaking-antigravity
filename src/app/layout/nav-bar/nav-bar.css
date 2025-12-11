@@ -1,0 +1,109 @@
+.nav-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 90px;
+    background: rgba(15, 23, 42, 0.4);
+    /* Almost transparent to let content show */
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4rem;
+    padding-top: env(safe-area-inset-top);
+    z-index: 1000;
+
+    /* Removed border to be cleaner, rely on glow */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo {
+    font-size: 2rem;
+    font-weight: 800;
+    text-decoration: none;
+    background: linear-gradient(to right, #f472b6, #c084fc, #a78bfa);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.05em;
+    font-family: 'Outfit', sans-serif;
+    animation: shine 5s linear infinite;
+}
+
+@keyframes shine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+    /* Removed container background for cleaner dispersed look */
+    background: transparent;
+    border: none;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #cbd5e1;
+    /* brighter text */
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0.8rem 2rem;
+    border-radius: 9999px;
+    /* Pill */
+    position: relative;
+    border: 1px solid transparent;
+    /* Reserve space */
+}
+
+/* Hover State */
+.nav-item:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.05);
+    /* Subtle glassy hover */
+    transform: translateY(-2px);
+}
+
+/* Active State - THE HOME PAGE BUTTON STYLE */
+.nav-item.active {
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    color: white;
+    box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.4);
+    /* Glow */
+    border: none;
+}
+
+.nav-item.active:hover {
+    box-shadow: 0 15px 30px -5px rgba(236, 72, 153, 0.6);
+    transform: translateY(-3px) scale(1.02);
+}
+
+.label {
+    letter-spacing: 0.02em;
+}
+
+/* Mobile adjustments */
+@media (max-width: 900px) {
+    .nav-bar {
+        padding: 0 1.5rem;
+        height: 70px;
+    }
+
+    .nav-links {
+        gap: 0.5rem;
+    }
+
+    .nav-item {
+        padding: 0.6rem 1.25rem;
+        font-size: 0.95rem;
+    }
+}

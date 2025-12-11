@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
-import { Home } from './home/home';
+import { RouterOutlet } from '@angular/router';
+import { NavBarComponent } from './layout/nav-bar/nav-bar';
 
 @Component({
   selector: 'app-root',
-  imports: [Home],
+  standalone: true,
+  imports: [RouterOutlet, NavBarComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

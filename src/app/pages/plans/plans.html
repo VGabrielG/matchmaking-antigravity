@@ -1,0 +1,36 @@
+<div class="plans-container animation-fade-in">
+    <div class="header">
+        <h1>Social Plans</h1>
+        <button class="btn-create">+ New Plan</button>
+    </div>
+
+    <p class="subtitle">Join others in real activities. No awkward chats.</p>
+
+    <div class="plans-grid">
+        <div class="plan-card" *ngFor="let plan of plans">
+            <div class="card-header">
+                <img [src]="plan.avatar" alt="{{plan.user}}" class="avatar">
+                <div class="user-info">
+                    <span class="user-name">{{ plan.user }}</span>
+                    <span class="plan-time">{{ plan.time }}</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h3 class="activity-title">{{ plan.activity }}</h3>
+                <div class="location-badge">📍 {{ plan.location }}</div>
+
+                <div class="spots-info">
+                    <div class="progress-bar">
+                        <div class="progress" [style.width.%]="(plan.joined / plan.spots) * 100"></div>
+                    </div>
+                    <span class="spots-text">{{ plan.joined }} / {{ plan.spots }} joined</span>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button class="btn-primary full-width" (click)="joinPlan(plan)">I'm In!</button>
+            </div>
+        </div>
+    </div>
+</div>
