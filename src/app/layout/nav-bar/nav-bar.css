@@ -107,3 +107,35 @@
         font-size: 0.95rem;
     }
 }
+
+button.nav-item {
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.error-toast {
+    position: absolute;
+    top: 100px;
+    right: 2rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    animation: slideIn 0.3s ease-out;
+    z-index: 2000;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}

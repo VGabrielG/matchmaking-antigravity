@@ -1,0 +1,267 @@
+<div class="events-page">
+    <div class="header">
+        <h1>Events</h1>
+        <button class="create-btn" (click)="openCreateModal()" *ngIf="authService.user()">
+            <span class="icon">+</span> Create Event
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading events...</p>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="events-grid" *ngIf="!isLoading">
+        <div *ngFor="let event of events" class="event-card" (click)="selectEvent(event)">
+            <div class="event-image"
+                [style.background-image]="'url(' + (event.imageUrl || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=500&q=80') + ')'">
+                <div class="event-badge" *ngIf="isCreator(event)">Creator</div>
+                <div class="event-badge participant" *ngIf="!isCreator(event) && isParticipant(event)">Joined</div>
+            </div>
+            <div class="event-content">
+                <h3>{{ event.title }}</h3>
+                <p class="event-description">{{ event.description }}</p>
+                <div class="event-meta">
+                    <span class="meta-item">📅 {{ formatDate(event.date) }} at {{ event.time }}</span>
+                    <span class="meta-item">📍 {{ event.location }}</span>
+                    <span class="meta-item">👥 {{ event.participants.length }}/{{ event.maxParticipants }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="events.length === 0" class="empty-state">
+            <p>No events yet. Be the first to create one!</p>
+        </div>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Create New Event</h2>
+                <button class="close-btn" (click)="closeCreateModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Event Title</label>
+                    <input type="text" [(ngModel)]="newEvent.title" placeholder="e.g., Techno Rooftop Party">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea [(ngModel)]="newEvent.description" rows="3"
+                        placeholder="Tell people about your event..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" [(ngModel)]="newEvent.date">
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" [(ngModel)]="newEvent.time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" [(ngModel)]="newEvent.location" placeholder="e.g., Hotel W, Las Condes">
+                </div>
+                <div class="form-group">
+                    <label>Max Participants</label>
+                    <input type="number" [(ngModel)]="newEvent.maxParticipants" min="2" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Event Image</label>
+                    <div class="image-upload-container">
+                        <input type="file" id="eventImageInput" hidden (change)="onImageSelected($event)"
+                            accept="image/*">
+                        <button type="button" class="btn-upload"
+                            (click)="document.getElementById('eventImageInput').click()">
+                            📷 Choose Image
+                        </button>
+                        <span *ngIf="selectedImageFile" class="file-name">
+                            {{ selectedImageFile.name }}
+                            <button type="button" class="btn-remove-file" (click)="removeSelectedImage()">✕</button>
+                        </span>
+                        <span *ngIf="!selectedImageFile" class="file-hint">Optional - Max 5MB</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeCreateModal()">Cancel</button>
+                <button class="btn-primary" (click)="createEvent()" [disabled]="isUploadingImage">
+                    <span *ngIf="!isUploadingImage">Create Event</span>
+                    <span *ngIf="isUploadingImage">Uploading...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div class="modal-overlay" *ngIf="selectedEvent" (click)="closeEventDetail()">
+        <div class="modal event-detail-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{ selectedEvent.title }}</h2>
+                <button class="close-btn" (click)="closeEventDetail()">✕</button>
+            </div>
+            <div class="modal-body">
+                <img *ngIf="selectedEvent.imageUrl" [src]="selectedEvent.imageUrl" class="detail-image">
+
+                <div class="detail-section">
+                    <h3>About</h3>
+                    <p>{{ selectedEvent.description }}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Details</h3>
+                    <div class="detail-info">
+                        <span class="info-label">📅 Date:</span>
+                        <span>{{ formatDate(selectedEvent.date) }} at {{ selectedEvent.time }}</span>
+                    </div>
+                    <div class="detail-info">
+                        <span class="info-label">📍 Location:</span>
+                        <span>{{ selectedEvent.location }}</span>
+                    </div>
+                    <div class="detail-info">
+                        <span class="info-label">👥 Participants:</span>
+                        <span>{{ selectedEvent.participants.length }}/{{ selectedEvent.maxParticipants }}</span>
+                        <button class="link-btn" (click)="showParticipants(selectedEvent)">View All</button>
+                    </div>
+                    <div class="detail-info">
+                        <span class="info-label">👤 Organizer:</span>
+                        <span>{{ selectedEvent.creatorName }}</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <!-- Creator Actions -->
+                    <button *ngIf="isCreator(selectedEvent)" class="btn-edit"
+                        (click)="openEditModal(selectedEvent); $event.stopPropagation()">
+                        ✏️ Edit Event
+                    </button>
+                    <button *ngIf="isCreator(selectedEvent)" class="btn-delete"
+                        (click)="deleteEvent(selectedEvent); $event.stopPropagation()">
+                        🗑️ Delete Event
+                    </button>
+
+                    <!-- Participant Actions -->
+                    <button *ngIf="canJoin(selectedEvent)" class="btn-primary"
+                        (click)="joinEvent(selectedEvent); $event.stopPropagation()">
+                        Join Event
+                    </button>
+                    <button *ngIf="isParticipant(selectedEvent) && !isCreator(selectedEvent)" class="btn-secondary"
+                        (click)="leaveEvent(selectedEvent); $event.stopPropagation()">
+                        Leave Event
+                    </button>
+                    <span
+                        *ngIf="selectedEvent.participants.length >= selectedEvent.maxParticipants && !isParticipant(selectedEvent)"
+                        class="full-badge">
+                        Event Full
+                    </span>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="detail-section comments-section">
+                    <h3>Comments ({{ selectedEvent.comments.length || 0 }})</h3>
+
+                    <!-- Add Comment -->
+                    <div class="add-comment" *ngIf="authService.user()">
+                        <textarea [(ngModel)]="newComment" placeholder="Add a comment..." rows="2"></textarea>
+                        <button class="btn-primary btn-sm" (click)="addComment()"
+                            [disabled]="!newComment.trim()">Post</button>
+                    </div>
+
+                    <!-- Comments List -->
+                    <div class="comments-list">
+                        <div *ngFor="let comment of selectedEvent.comments" class="comment">
+                            <div class="comment-header">
+                                <span class="comment-author">{{ comment.userName }}</span>
+                                <span class="comment-time">{{ formatCommentTime(comment.timestamp) }}</span>
+                            </div>
+                            <p class="comment-text">{{ comment.text }}</p>
+                        </div>
+                        <div *ngIf="!selectedEvent.comments || selectedEvent.comments.length === 0" class="no-comments">
+                            No comments yet. Be the first to comment!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participants Modal -->
+    <div class="modal-overlay" *ngIf="showParticipantsModal" (click)="closeParticipantsModal()">
+        <div class="modal participants-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Participants</h2>
+                <button class="close-btn" (click)="closeParticipantsModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="participants-list">
+                    <div *ngFor="let participant of participants" class="participant-card">
+                        <img [src]="participant.photos?.[0] || 'https://via.placeholder.com/100'"
+                            class="participant-avatar">
+                        <div class="participant-info">
+                            <h4>{{ participant.name }}, {{ participant.age }}</h4>
+                            <p class="participant-location">📍 {{ participant.location }}</p>
+                            <p class="participant-job">💼 {{ participant.job }}</p>
+                        </div>
+                    </div>
+                    <div *ngIf="participants.length === 0" class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading participants...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Event Modal -->
+    <div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Edit Event</h2>
+                <button class="close-btn" (click)="closeEditModal()">✕</button>
+            </div>
+            <div class="modal-body" *ngIf="editingEvent">
+                <div class="form-group">
+                    <label>Event Title</label>
+                    <input type="text" [(ngModel)]="editingEvent.title" placeholder="e.g., Techno Rooftop Party">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea [(ngModel)]="editingEvent.description" rows="3"
+                        placeholder="Tell people about your event..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" [(ngModel)]="editingEvent.date">
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" [(ngModel)]="editingEvent.time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" [(ngModel)]="editingEvent.location" placeholder="e.g., Hotel W, Las Condes">
+                </div>
+                <div class="form-group">
+                    <label>Max Participants</label>
+                    <input type="number" [(ngModel)]="editingEvent.maxParticipants" min="2" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Event Image</label>
+                    <p class="image-note">Image cannot be changed after creation. Current image will be kept.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+                <button class="btn-primary" (click)="saveEventEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>

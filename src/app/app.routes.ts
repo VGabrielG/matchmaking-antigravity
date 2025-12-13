@@ -1,13 +1,12 @@
 import { Routes } from '@angular/router';
-import { Home } from './home/home';
-
+import { HomeComponent } from './pages/home/home.component';
 import { EventsComponent } from './pages/events/events';
 import { ProfileComponent } from './pages/profile/profile';
+import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
-    { path: '', component: Home },
-
-    { path: 'events', component: EventsComponent },
-    { path: 'profile', component: ProfileComponent },
+    { path: '', component: HomeComponent },
+    { path: 'events', component: EventsComponent, canActivate: [authGuard] },
+    { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
     { path: '**', redirectTo: '' }
 ];

@@ -4,5 +4,16 @@
         <a *ngFor="let item of navItems" [routerLink]="item.path" routerLinkActive="active" class="nav-item">
             <span class="label">{{ item.label }}</span>
         </a>
+
+        <ng-container *ngIf="user$ | async as user; else loginBtn">
+            <button class="nav-item" (click)="logout()">Logout</button>
+        </ng-container>
+        <ng-template #loginBtn>
+            <button class="nav-item" (click)="login()">Login with Gmail</button>
+        </ng-template>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-toast">
+        {{ errorMessage }}
     </div>
 </nav>

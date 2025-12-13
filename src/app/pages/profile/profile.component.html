@@ -1,0 +1,138 @@
+<div class="profile-page">
+
+    <!-- Header / Actions -->
+    <div class="top-bar">
+        <h2 class="page-title">Profile</h2>
+    </div>
+
+    <div class="profile-content">
+
+        <!-- PHOTO CAROUSEL HERO -->
+        <div class="photo-hero">
+
+            <!-- Photo Strip (Always Visible, moved to top) -->
+            <div class="photo-strip-container">
+                <div class="photo-grid">
+                    <div *ngFor="let photo of profile.photos; let i = index" class="photo-thumb"
+                        [class.active]="i === currentPhotoIndex" (click)="setPhoto(i)">
+                        <img [src]="photo">
+                        <!-- Delete button (stop propagation to avoid selecting when deleting) -->
+                        <button class="delete-btn" (click)="$event.stopPropagation(); removePhoto(i)">✕</button>
+                    </div>
+
+                    <!-- Add Photo Button -->
+                    <button class="add-photo-btn" (click)="triggerFileInput()">
+                        <span>+</span>
+                    </button>
+                    <input type="file" id="fileInput" hidden (change)="onFileSelected($event)" multiple
+                        accept="image/*">
+                </div>
+            </div>
+
+            <div class="photo-container">
+                <img *ngIf="profile.photos && profile.photos[currentPhotoIndex]"
+                    [src]="profile.photos[currentPhotoIndex]" class="main-photo">
+
+                <!-- Touch zones for navigation -->
+                <div class="touch-zone left" (click)="prevPhoto()"></div>
+                <div class="touch-zone right" (click)="nextPhoto()"></div>
+
+                <!-- Verified Badge -->
+                <div class="verified-badge" *ngIf="profile.verified" title="Verified Profile">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                            fill="#2563EB" />
+                        <path d="M7 12L10.5 15.5L17 9" stroke="white" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN INFO -->
+        <div class="info-section">
+            <div class="identity-header">
+                <div *ngIf="!isEditing" class="view-mode">
+                    <h1>{{ profile.name }} <span class="age">{{ profile.age }}</span></h1>
+                    <div class="sub-info">
+                        <span class="icon">📍</span> {{ profile.location }}
+                    </div>
+                    <div class="sub-info">
+                        <span class="icon">💼</span> {{ profile.job }}
+                    </div>
+                    <div class="sub-info">
+                        <span class="icon">🎓</span> {{ profile.education }}
+                    </div>
+                </div>
+
+                <!-- Edit Inputs -->
+                <div *ngIf="isEditing" class="edit-mode-inputs">
+                    <input type="text" [(ngModel)]="profile.name" class="edit-input title-input" placeholder="Nombre">
+                    <input type="number" [(ngModel)]="profile.age" class="edit-input age-input" placeholder="Edad">
+                    <input type="text" [(ngModel)]="profile.location" class="edit-input" placeholder="Ubicación">
+                    <input type="text" [(ngModel)]="profile.job" class="edit-input" placeholder="Trabajo">
+                    <input type="text" [(ngModel)]="profile.education" class="edit-input" placeholder="Universidad">
+                </div>
+            </div>
+
+            <!-- ABOUT ME -->
+            <div class="card bio-card">
+                <h3>Sobre Mí</h3>
+                <p *ngIf="!isEditing">{{ profile.about }}</p>
+                <textarea *ngIf="isEditing" [(ngModel)]="profile.about" rows="4"
+                    placeholder="Escribe una biografía..."></textarea>
+            </div>
+
+            <!-- INTERESTS -->
+            <div class="card interests-card">
+                <h3>Mis Intereses</h3>
+                <div class="tags-container">
+                    <span *ngFor="let interest of profile.interests; let i = index" class="tag">
+                        {{ interest }}
+                        <button class="remove-tag" (click)="removeInterest(i)">✕</button>
+                    </span>
+
+                    <!-- Add Interest Button -->
+                    <div class="interest-picker-wrapper">
+                        <button class="add-tag-btn" (click)="toggleInterestPicker()">+ Agregar Interés</button>
+
+                        <!-- Interest Picker Dropdown -->
+                        <div class="interest-picker" *ngIf="showInterestPicker">
+                            <div class="interest-picker-header">
+                                <span>Selecciona un Interés</span>
+                                <button class="close-picker" (click)="toggleInterestPicker()">✕</button>
+                            </div>
+                            <div class="interest-options">
+                                <button *ngFor="let interest of unselectedInterests" class="interest-option"
+                                    (click)="selectInterest(interest)">
+                                    {{ interest }}
+                                </button>
+                                <div *ngIf="unselectedInterests.length === 0" class="no-interests">
+                                    ¡Todos los intereses seleccionados!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROMPTS / Q&A -->
+            <div class="prompts-list">
+                <div *ngFor="let prompt of profile.prompts; let i = index" class="card prompt-card">
+                    <div class="prompt-question">
+                        <input *ngIf="isEditing" type="text" [(ngModel)]="prompt.question" class="edit-prompt-question"
+                            placeholder="Pregunta...">
+                        <span *ngIf="!isEditing">{{ prompt.question }}</span>
+                    </div>
+                    <div class="prompt-answer" *ngIf="!isEditing">
+                        {{ prompt.answer }}
+                    </div>
+                    <textarea *ngIf="isEditing" [(ngModel)]="prompt.answer" rows="2" class="edit-prompt-input"
+                        placeholder="Respuesta..."></textarea>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
